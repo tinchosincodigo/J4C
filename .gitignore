@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.next/
+.vercel/
+coverage/
+.env*
+!.env.example
+apps/portal/.next/
+apps/portal/out/
+apps/portal/build/
+supabase/.temp/

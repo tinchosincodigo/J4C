@@ -1,0 +1,17 @@
+export const es = {
+  brand: "Just4Cats",
+  admin: "Administración",
+  today: "Hoy",
+  requests: "Solicitudes",
+  clients: "Clientes",
+  settings: "Ajustes",
+  login: "Iniciar sesión",
+  logout: "Cerrar sesión",
+  email: "Correo electrónico",
+  password: "Contraseña",
+  contactRequest: "Solicitar información",
+  requestSuccess: "Hemos recibido tu solicitud. Sussy se pondrá en contacto contigo.",
+  requestError: "No se pudo enviar la solicitud. Inténtalo de nuevo más tarde.",
+  emptyRequests: "No hay solicitudes pendientes.",
+  emptyClients: "Todavía no hay clientes registrados.",
+} as const;

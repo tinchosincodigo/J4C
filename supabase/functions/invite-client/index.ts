@@ -1,13 +1,16 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const allowedOrigin = Deno.env.get("PUBLIC_SITE_ORIGIN") ?? "";
+const allowedOrigins = (Deno.env.get("PUBLIC_SITE_ORIGIN") ?? "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { status: 200 });
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
 
   const origin = request.headers.get("origin") ?? "";
-  if (allowedOrigin && origin && origin !== allowedOrigin) {
+  if (origin && allowedOrigins.length > 0 && !allowedOrigins.includes(origin)) {
     return new Response("Forbidden", { status: 403 });
   }
 
@@ -20,10 +23,13 @@ Deno.serve(async (request) => {
   }
 
   const authorization = request.headers.get("authorization") ?? "";
+  const token = authorization.match(/^Bearer\s+(\S+)$/i)?.[1];
+  if (!token) return Response.json({ error: "unauthorized" }, { status: 401 });
+
   const caller = createClient(supabaseUrl, anonKey, {
     global: { headers: { Authorization: authorization } },
   });
-  const { data: claims, error: claimsError } = await caller.auth.getClaims();
+  const { data: claims, error: claimsError } = await caller.auth.getClaims(token);
   if (claimsError || !claims?.claims?.sub) {
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
@@ -59,14 +65,20 @@ Deno.serve(async (request) => {
 
   const { error: inviteError } = await admin.auth.admin.inviteUserByEmail(client.email, {
     data: { name: client.name },
-    redirectTo: `${portalUrl}/auth/callback?next=/portal`,
+    redirectTo: `${portalUrl}/auth/callback`,
   });
   if (inviteError) return Response.json({ error: "invite_failed" }, { status: 502 });
 
-  await admin
+  const { error: updateError } = await admin
     .from("clients")
     .update({ status: "invited" })
-    .eq("id", client.id);
+    .eq("id", client.id)
+    .neq("status", "active");
+
+  if (updateError) {
+    console.error("Could not update invitation status", updateError.message);
+    return Response.json({ error: "status_update_failed" }, { status: 500 });
+  }
 
   return Response.json({ ok: true, clientId: client.id }, { status: 200 });
 });

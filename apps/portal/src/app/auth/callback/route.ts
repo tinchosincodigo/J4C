@@ -9,9 +9,14 @@ export async function GET(request: NextRequest) {
   }
 
   const code = request.nextUrl.searchParams.get("code");
-  const next = request.nextUrl.searchParams.get("next") || "/login";
+  const tokenHash = request.nextUrl.searchParams.get("token_hash");
+  const type = request.nextUrl.searchParams.get("type");
+  const requestedNext = request.nextUrl.searchParams.get("next");
+  const next = requestedNext === "/portal" || requestedNext === "/login/reset"
+    ? requestedNext
+    : "/login/reset";
 
-  if (code) {
+  if (code || (tokenHash && (type === "invite" || type === "recovery"))) {
     const response = NextResponse.redirect(new URL(next, request.url));
     const supabase = createServerClient(config.url, config.anonKey, {
       cookies: {
@@ -24,8 +29,12 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return response;
+    const result = code
+      ? await supabase.auth.exchangeCodeForSession(code)
+      : tokenHash && (type === "invite" || type === "recovery")
+        ? await supabase.auth.verifyOtp({ token_hash: tokenHash, type })
+        : null;
+    if (result && !result.error) return response;
   }
 
   return NextResponse.redirect(new URL("/login?error=login", request.url));

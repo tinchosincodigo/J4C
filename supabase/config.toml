@@ -13,8 +13,16 @@ major_version = 17
 [auth]
 enabled = true
 site_url = "http://localhost:3000"
-additional_redirect_urls = ["http://localhost:3000/auth/callback"]
+additional_redirect_urls = ["http://localhost:3000/auth/callback", "env(LOCAL_PORTAL_CALLBACK_URL)"]
 enable_signup = false
+
+[auth.email.template.invite]
+subject = "Tu invitación a Familia J4C"
+content_path = "./supabase/templates/invite.html"
+
+[auth.email.template.recovery]
+subject = "Recupera tu acceso a Familia J4C"
+content_path = "./supabase/templates/recovery.html"
 
 [functions.submit-request]
 verify_jwt = false

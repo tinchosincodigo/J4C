@@ -1,9 +1,21 @@
+import { Suspense } from "react";
+import { io } from "next/cache";
 import { requireClient } from "@/lib/auth";
 import { signOut } from "@/app/login/actions";
 import { updateOwnContact } from "@/app/portal/actions";
 
-export default async function PortalPage(props: PageProps<"/portal">) {
+export default function PortalPage(props: PageProps<"/portal">) {
+  return (
+    <Suspense fallback={<p role="status">Cargando tu portal…</p>}>
+      <ClientPortal {...props} />
+    </Suspense>
+  );
+}
+
+async function ClientPortal(props: PageProps<"/portal">) {
+  await io();
   const { supabase, profile } = await requireClient();
+  const firstName = profile.name.trim().split(/\s+/)[0];
   const { data: client, error } = await supabase
     .from("clients")
     .select("id, name, email, phone, address, status, agenda_enabled")
@@ -15,7 +27,8 @@ export default async function PortalPage(props: PageProps<"/portal">) {
       <header className="client-header">
         <div>
           <p className="eyebrow">PORTAL DE CLIENTE</p>
-          <h1>Hola, {profile.name || client?.name || "cliente"}</h1>
+          <h1>{firstName ? `Hola, ${firstName}` : "Hola"}</h1>
+          <span className="role-badge">Familia J4C</span>
         </div>
         <form action={signOut}>
           <button className="button button-outline" type="submit">Cerrar sesión</button>
@@ -24,6 +37,7 @@ export default async function PortalPage(props: PageProps<"/portal">) {
       {params.guardado === "1" && <p className="notice">Datos guardados.</p>}
       {params.error && <p className="notice notice-error">No se pudieron guardar los datos.</p>}
       {error && <p className="notice notice-error">No se pudo cargar tu ficha.</p>}
+      {!error && !client && <p className="empty-state">Tu ficha de familia aún no está disponible. Contacta con Just4Cats para revisar la invitación.</p>}
       {client && (
         <form className="form-stack client-form" action={updateOwnContact}>
           <label htmlFor="name">Nombre</label>

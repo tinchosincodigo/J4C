@@ -23,8 +23,10 @@ Fase 1: base, autenticación, permisos, solicitudes y clientes.
 - [x] RLS probada con dos clientes ficticios: cada cliente solo ve su propia ficha.
 - [x] API probada: el cliente no puede cambiar rol ni agenda ni leer fichas ajenas.
 - [x] Pantallas mínimas de solicitudes, clientes y portal propio creadas.
+- [x] Formulario público conectado y probado con Supabase local.
+- [x] Administrador local de prueba y flujo de invitación y recuperación comprobados con Mailpit.
 - [ ] Verificación con proyecto Supabase remoto y datos de invitación reales.
-- [ ] Envío público desde el formulario web conectado a la Edge Function.
+- [ ] Configuración y verificación del formulario, las plantillas y las invitaciones en un proyecto remoto aprobado.
 
 ## Comprobaciones locales realizadas
 

@@ -53,7 +53,7 @@ export async function requestPasswordReset(formData: FormData) {
 
   if (supabase && email) {
     await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${process.env.PORTAL_SITE_URL ?? "http://localhost:3000"}/auth/callback?next=/login/reset`,
+      redirectTo: `${process.env.PORTAL_SITE_URL ?? "http://localhost:3000"}/auth/callback`,
     });
   }
 

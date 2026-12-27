@@ -40,8 +40,8 @@ function LoginView({
       <section className="login-panel" aria-labelledby="login-title">
         <Link className="wordmark" href="/">Just4Cats<span>·</span></Link>
         <p className="eyebrow">ÁREA PRIVADA</p>
-        <h1 id="login-title">Bienvenida, Sussy</h1>
-        <p className="login-copy">Accede a la gestión de clientes y visitas.</p>
+        <h1 id="login-title">Accede a Familia J4C</h1>
+        <p className="login-copy">Gestión privada de cuidados y visitas para familias invitadas.</p>
         {errorCode && <p className="notice notice-error" role="alert">{errors[errorCode] ?? errors.login}</p>}
         {!configured && <p className="notice">Falta configurar las variables de Supabase indicadas en `.env.example`.</p>}
         <form action={signIn} className="form-stack">

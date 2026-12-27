@@ -1,8 +1,20 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import type { ReactNode } from "react";
+import { connection } from "next/server";
 import { signOut } from "@/app/login/actions";
 import { requireAdmin } from "@/lib/auth";
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
+  return (
+    <Suspense fallback={<main className="admin-content"><p role="status">Cargando administración…</p></main>}>
+      <AdminShell>{children}</AdminShell>
+    </Suspense>
+  );
+}
+
+async function AdminShell({ children }: { children: ReactNode }) {
+  await connection();
   await requireAdmin();
 
   return (

@@ -12,28 +12,43 @@ import {
   Menu,
   X,
   ArrowUpRight,
-  Heart,
   ShieldCheck,
   MapPin,
-  MessageCircle,
   ChevronDown,
   Check,
 } from "lucide-react";
 import "./style.css";
 
 const hasPhoto = (file) => __PHOTO_FILES__.includes(file);
+const portalHref =
+  import.meta.env.VITE_FAMILIA_J4C_URL || "http://localhost:3000/login";
+const JUST4CATS_MAP_CONFIG = {
+  image: "/images/mapa-zonas-just4cats.webp",
+  baseRadius: "18%",
+};
 const servicePhotos = {
   Catsitting: "visita.jpg",
   "Enfermería felina": "cuidados.jpg",
-  "Gatificación y talleres": "recursos.jpg",
+  Gatificación: "recursos.jpg",
+  Talleres: "recursos.jpg",
 };
 function SupportPhoto({ file }) {
   return hasPhoto(file) && <img className="support-photo" src={`/assets/${file}`} loading="lazy" alt="" />;
 }
 
 const wa = (
-  text = "Hola Sussy, me gustaría consultar disponibilidad para mi gato en Barcelona.",
+  text = "Cuéntame qué necesitas",
 ) => `https://wa.me/34603156758?text=${encodeURIComponent(text)}`;
+function WhatsAppMark() {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M16.04 3.2A12.7 12.7 0 0 0 5.12 22.38L3.4 28.7l6.47-1.7A12.7 12.7 0 1 0 16.04 3.2Zm0 23.07c-1.98 0-3.92-.53-5.62-1.54l-.4-.24-3.84 1.01 1.03-3.74-.26-.4A10.34 10.34 0 1 1 16.04 26.27Zm5.68-7.75c-.31-.16-1.83-.9-2.11-1-.29-.1-.5-.16-.7.16-.21.31-.8 1-.98 1.2-.18.21-.36.24-.67.08-.31-.15-1.3-.48-2.47-1.52-.92-.82-1.54-1.83-1.72-2.14-.18-.31-.02-.48.14-.64.14-.14.31-.36.46-.54.15-.18.21-.31.31-.52.1-.2.05-.38-.03-.54-.08-.15-.7-1.68-.96-2.3-.25-.6-.5-.52-.7-.53h-.6c-.2 0-.54.08-.82.39-.28.3-1.08 1.06-1.08 2.58s1.1 3 1.25 3.2c.16.21 2.16 3.3 5.23 4.63.73.32 1.3.51 1.75.65.74.23 1.41.2 1.94.12.59-.09 1.83-.75 2.09-1.48.26-.72.26-1.34.18-1.47-.08-.13-.28-.2-.59-.36Z"
+      />
+    </svg>
+  );
+}
 function Mark({ inverse = false }) {
   return (
     <Link
@@ -59,20 +74,20 @@ function Mark({ inverse = false }) {
   );
 }
 function WhatsAppButton({
-  children = "Escríbeme por WhatsApp",
-  text,
-  outline = false,
+  children = "Cuéntame qué necesitas",
+  text = "Cuéntame qué necesitas",
+  className = "",
 }) {
   return (
     <a
-      className={`button ${outline ? "button-outline" : ""}`}
+      className={`whatsapp-button ${className}`}
       href={wa(text)}
       target="_blank"
       rel="noreferrer"
+      aria-label={`${children} por WhatsApp`}
     >
-      <MessageCircle size={18} />
-      {children}
-      <ArrowUpRight size={17} />
+      <span className="whatsapp-icon"><WhatsAppMark /></span>
+      <span className="whatsapp-label">{children}</span>
     </a>
   );
 }
@@ -107,7 +122,7 @@ function Navbar() {
             Servicios
           </NavLink>
           <Link to="/#zonas" onClick={() => setOpen(false)}>
-            Zonas y tarifas
+            Zonas y desplazamiento
           </Link>
           <NavLink to="/guias" onClick={() => setOpen(false)}>
             Guías
@@ -115,12 +130,12 @@ function Navbar() {
           <Link to="/#sussy" onClick={() => setOpen(false)}>
             Sobre Sussy
           </Link>
-          <NavLink to="/final-de-vida" onClick={() => setOpen(false)}>
-            Final de vida
-          </NavLink>
-          <WhatsAppButton text="Hola Sussy, quiero reservar un servicio para mi gato en Barcelona.">
-            Reservar por WhatsApp
-          </WhatsAppButton>
+          <a className="family-link" href={portalHref} onClick={() => setOpen(false)}>
+            Familia J4C
+          </a>
+          {location.pathname !== "/" && (
+            <WhatsAppButton text="Cuéntame qué necesitas" />
+          )}
         </nav>
       </div>
     </header>
@@ -140,6 +155,7 @@ function Footer() {
           <Link to="/servicios">Servicios</Link>
           <Link to="/guias">Guías felinas</Link>
           <Link to="/final-de-vida">Acompañamiento al final de vida</Link>
+          <a href={portalHref}>Familia J4C</a>
         </div>
         <div>
           <strong>Contacto</strong>
@@ -159,16 +175,22 @@ function Footer() {
     </footer>
   );
 }
-function ServiceCard({ title, price, description, items = [], tag, waText }) {
+function ServiceCard({
+  title,
+  description,
+  items = [],
+  tag,
+  waText,
+  showWhatsApp = true,
+  linkHref,
+  linkLabel = "Conocer el servicio",
+}) {
   return (
     <article className="service-card">
       <SupportPhoto file={servicePhotos[title]} />
       <span className="eyebrow">{tag}</span>
       <h3>{title}</h3>
       <p>{description}</p>
-      <div className="price">
-        Desde <strong>{price}</strong>
-      </div>
       <details>
         <summary>
           Ver qué incluye <ChevronDown size={17} />
@@ -182,14 +204,13 @@ function ServiceCard({ title, price, description, items = [], tag, waText }) {
           ))}
         </ul>
       </details>
-      <WhatsAppButton
-        text={
-          waText ||
-          `Hola Sussy, quisiera información sobre ${title.toLowerCase()} en Barcelona.`
-        }
-      >
-        Consultar servicio
-      </WhatsAppButton>
+      {linkHref ? (
+        <Link className="text-link service-link" to={linkHref}>
+          {linkLabel} <ArrowUpRight size={16} />
+        </Link>
+      ) : showWhatsApp ? (
+        <WhatsAppButton text={waText || "Cuéntame qué necesitas"} />
+      ) : null}
     </article>
   );
 }
@@ -199,16 +220,12 @@ const faqs = [
     "Porque para la mayoría de los gatos quedarse en su territorio, con sus olores y rutinas, reduce el estrés. Por eso cuidamos de tu gato en casa; no ofrecemos alojamiento.",
   ],
   [
-    "¿Cobráis más si tengo varios gatos?",
-    "No hay recargo por gato adicional en una visita estándar de 45 minutos: el tiempo se reparte entre los gatos de la casa. Solo se presupuesta aparte si hay medicación compleja para varios gatos o hace falta ampliar la visita.",
+    "¿Cómo se organizan los cuidados si tengo varios gatos?",
+    "La previsita permite conocer a cada gato y acordar una rutina adaptada al hogar y a sus necesidades.",
   ],
   [
-    "¿Qué incluye la previsita de 18 €?",
-    "Recogida de llaves, anamnesis clínica breve, revisión de recursos y conversación sobre el protocolo de urgencias. Nos ayuda a conocer al gato y dejarlo todo preparado.",
-  ],
-  [
-    "¿Qué ocurre en urgencias o festivos?",
-    "Acordamos el protocolo en la previsita. Los festivos señalados y las necesidades especiales se consultan y presupuestan antes de confirmar la reserva.",
+    "¿Qué ocurre si necesito orientación urgente?",
+    "Puedo ofrecer orientación y apoyo según disponibilidad. El diagnóstico y las urgencias clínicas corresponden exclusivamente a profesionales veterinarios colegiados.",
   ],
   [
     "¿Qué significa el límite de 72 horas?",
@@ -236,55 +253,87 @@ function FaqAccordion() {
 }
 function ZoneSelector() {
   const [zone, setZone] = useState(0);
-  let data = [
+  const [hasMapImage, setHasMapImage] = useState(true);
+  const data = [
     [
-      "Zona 1 · Barcelona directa",
-      "Sin suplemento",
-      "Eixample, Gràcia, Sants, Les Corts y barrios del eje desde Plaça d’Espanya. Cobertura principal en bicicleta; incluye L’Hospitalet limítrofe.",
+      "Zona 1 · Base",
+      "Centro de Barcelona (Eixample, Gràcia y alrededores) y L'Hospitalet limítrofe. La movilidad prioritaria es en bicicleta.",
+      "Hola, ¿puedes confirmar si mi ubicación en la Zona 1 está dentro de la cobertura? Cuéntame qué necesitas.",
     ],
     [
-      "Zona 2 · Radio ampliado",
-      "+2 a +5 € por visita",
-      "Extremos de Barcelona, L’Hospitalet más alejado y Esplugues. El suplemento depende de la distancia.",
+      "Zona 2",
+      "Otras zonas de Barcelona, L'Hospitalet y Esplugues.",
+      "Hola, ¿puedes confirmar si mi ubicación en la Zona 2 está dentro de la cobertura? Cuéntame qué necesitas.",
     ],
     [
-      "Zona 3 · El Prat",
-      "Sin suplemento condicionado",
-      "De lunes a viernes, máximo una visita al día y sujeto al horario de clínica.",
+      "Zona 3 · El Prat de Llobregat",
+      "Solo días laborables y una visita diaria, sujeto al horario clínico.",
+      "Hola, ¿puedes confirmar disponibilidad en El Prat de Llobregat? Cuéntame qué necesitas.",
     ],
     [
-      "Zona 4 · Final de vida",
-      "Presupuesto personalizado",
-      "Barcelona y área metropolitana, según disponibilidad y coordinación necesaria.",
+      "Zona 4 · Área metropolitana",
+      "Resto del área metropolitana de Barcelona. Disponibilidad a consultar según la ubicación.",
+      "Hola, estoy en el área metropolitana (Zona 4). ¿Puedes confirmar disponibilidad? Cuéntame qué necesitas.",
     ],
   ];
+  const fallbackMap = (
+    <svg className="zone-map-fallback" viewBox="0 0 1200 420" role="img" aria-label="Mapa esquemático de cobertura aproximada en Barcelona">
+      <rect width="1200" height="420" fill="#d9e3dc" />
+      <path className="map-water" d="M0 315c180-54 305 28 478-21s288-40 422 4 200 17 300-14v136H0Z" />
+      <g className="map-streets">
+        <path d="M-25 34 426 424M91-30 531 430M290-30 697 430M518-25 875 430M750-20 1085 425M1014-20 1234 231M-20 138l1234 55M-10 257l1219-40M130-15l-62 455M1010-15l-83 450" />
+        <path d="M-15 93 1210 323M-20 370l1220-250M180-10l270 440M630-10l250 440" />
+      </g>
+      <circle className="map-base-area" cx="594" cy="184" r="92" />
+      <text x="600" y="185" textAnchor="middle">Cobertura base aproximada</text>
+      <text className="map-label" x="146" y="104">Barcelona</text>
+      <text className="map-label" x="935" y="337">L'Hospitalet</text>
+      <text className="map-label" x="1045" y="110">Esplugues</text>
+      <text className="map-label" x="230" y="359">El Prat de Llobregat</text>
+    </svg>
+  );
   return (
     <div className="zone-box">
-      <div className="zone-tabs" role="tablist">
+      <div
+        className={`zone-map ${hasMapImage ? "has-map-image" : ""}`}
+        style={{ "--base-radius": JUST4CATS_MAP_CONFIG.baseRadius }}
+      >
+        {hasMapImage && (
+          <img
+            src={JUST4CATS_MAP_CONFIG.image}
+            alt=""
+            className="zone-map-image"
+            onError={() => setHasMapImage(false)}
+          />
+        )}
+        {!hasMapImage && fallbackMap}
+        <div className="zone-map-radius" aria-hidden="true" />
+        <div className="zone-map-overlay" aria-hidden="true" />
+      </div>
+      <div className="zone-tabs" role="tablist" aria-label="Selecciona una zona">
         {data.map((d, i) => (
           <button
             key={d[0]}
             role="tab"
             aria-selected={zone === i}
+            aria-controls="zone-description"
             onClick={() => setZone(i)}
           >
             Zona {i + 1}
           </button>
         ))}
       </div>
-      <div className="zone-content">
+      <div className="zone-content" id="zone-description" role="tabpanel">
         <MapPin />
         <div>
           <h3>{data[zone][0]}</h3>
-          <span className="zone-price">{data[zone][1]}</span>
-          <p>{data[zone][2]}</p>
+          <p>{data[zone][1]}</p>
         </div>
       </div>
       <p className="muted">
-        ¿Tu barrio queda fuera del radio habitual de bicicleta? Escríbeme y
-        consultamos disponibilidad.
+        ¿No tienes claro si llego a tu barrio? Escríbeme y consultamos disponibilidad.
       </p>
-      <WhatsAppButton text="Hola Sussy, ¿tienes disponibilidad para catsitting en [barrio] para [fecha]?">
+      <WhatsAppButton text={data[zone][2]}>
         Consultar mi zona
       </WhatsAppButton>
     </div>
@@ -312,9 +361,6 @@ function InteractiveChecklist() {
       localStorage.setItem("j4c-trip", JSON.stringify(n));
       return n;
     });
-  const summary = checklistItems
-    .map((x, i) => `${checked[i] ? "☑" : "☐"} ${x}`)
-    .join("\n");
   return (
     <div className="checklist">
       {checklistItems.map((x, i) => (
@@ -327,12 +373,172 @@ function InteractiveChecklist() {
           <span>{x}</span>
         </label>
       ))}
-      <WhatsAppButton
-        text={`Hola Sussy, estoy preparando un viaje. Mi checklist:\n${summary}\n¿Podemos hablar de catsitting?`}
-      >
-        Compartir y consultar por WhatsApp
-      </WhatsAppButton>
     </div>
+  );
+}
+
+function ContactRequestSection() {
+  const [status, setStatus] = useState("idle");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  async function submitRequest(event) {
+      event.preventDefault();
+      setStatus("loading");
+      setErrorMessage("");
+
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+      if (!supabaseUrl || !anonKey) {
+        setStatus("error");
+        setErrorMessage("El formulario no está configurado. Escríbeme por WhatsApp para contactar.");
+        return;
+      }
+
+      const form = event.currentTarget;
+      const values = new FormData(form);
+      const payload = {
+        name: values.get("name"),
+        email: values.get("email"),
+        phone: values.get("phone"),
+        service: values.get("service"),
+        subject: values.get("subject"),
+        message: values.get("message"),
+        privacyConsent: values.get("privacyConsent") === "on",
+        privacyPolicyVersion: "2026-12-27",
+        website: values.get("website"),
+      };
+
+      try {
+        const response = await fetch(`${supabaseUrl.replace(/\/$/, "")}/functions/v1/submit-request`, {
+          method: "POST",
+          headers: {
+            apikey: anonKey,
+            authorization: `Bearer ${anonKey}`,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) {
+          if (response.status === 429) {
+            throw new Error("Has enviado varias solicitudes. Prueba de nuevo más tarde.");
+          }
+          throw new Error("No se pudo enviar el mensaje. Inténtalo de nuevo o contacta por WhatsApp.");
+        }
+
+        form.reset();
+        setStatus("success");
+      } catch (error) {
+        setStatus("error");
+        setErrorMessage(
+          error instanceof Error
+            ? error.message
+            : "No se pudo enviar el mensaje. Inténtalo de nuevo o contacta por WhatsApp.",
+        );
+      }
+  }
+
+  function focusFirstField() {
+      const field = document.getElementById("contact-name");
+      field?.scrollIntoView({ behavior: "smooth", block: "center" });
+      field?.focus({ preventScroll: true });
+  }
+
+  return (
+      <section className="wrap inquiry-section" id="solicitud">
+        <div className="inquiry-intro">
+          <span className="eyebrow">EMPEZAMOS CON CALMA</span>
+          <h2>Empieza a organizar el cuidado de tu gato</h2>
+          <p>
+            Enfermería ATV y catsitting a domicilio, siguiendo la pauta veterinaria
+            escrita cuando corresponde. El cuidado se realiza en casa; no ofrecemos alojamiento.
+          </p>
+          <div className="inquiry-actions">
+            <button className="button button-primary" type="button" onClick={focusFirstField}>
+              Solicitar previsita
+            </button>
+            <a className="button button-secondary" href={portalHref}>
+              Acceder a Familia J4C
+            </a>
+          </div>
+          <p className="invite-note">
+            Las cuentas del portal se activan únicamente tras aprobación e invitación por email.
+          </p>
+        </div>
+        <div className="inquiry-form-panel">
+          <span className="eyebrow">CONTACTO</span>
+          <h2>Cuéntame qué necesitas</h2>
+          <p>Enviar esta solicitud no crea una cuenta ni da acceso al portal.</p>
+          {status === "success" && (
+            <p className="form-feedback success" role="status">
+              Hemos recibido tu solicitud. Te responderé para revisar los siguientes pasos.
+            </p>
+          )}
+          {status === "error" && (
+            <p className="form-feedback error" role="alert">{errorMessage}</p>
+          )}
+          <form className="contact-form" onSubmit={submitRequest}>
+            <label>
+              Nombre
+              <input id="contact-name" name="name" autoComplete="name" required maxLength={120} />
+            </label>
+            <label>
+              Email
+              <input name="email" type="email" autoComplete="email" required maxLength={254} />
+            </label>
+            <label>
+              Teléfono
+              <input
+                name="phone"
+                type="tel"
+                autoComplete="tel"
+                inputMode="tel"
+                pattern="[0-9+().\\s-]{6,40}"
+                title="Puedes usar un número español o internacional."
+                maxLength={40}
+              />
+            </label>
+            <label>
+              Servicio principal o zona
+              <select name="service" required defaultValue="">
+                <option value="" disabled>Elige una opción</option>
+                <option>Catsitting</option>
+                <option>Enfermería felina</option>
+                <option>Final de vida</option>
+                <option>Emergencia</option>
+                <option>Gatificación</option>
+                <option>Talleres</option>
+                <option>Zona y desplazamiento</option>
+              </select>
+            </label>
+            <label className="form-full">
+              Asunto
+              <input name="subject" required minLength={2} maxLength={120} />
+            </label>
+            <label className="form-full">
+              Mensaje
+              <textarea name="message" rows={4} required maxLength={3000} />
+            </label>
+            <label className="honeypot" aria-hidden="true">
+              Dejar vacío
+              <input name="website" tabIndex={-1} autoComplete="off" />
+            </label>
+            <label className="consent-row form-full">
+              <input type="checkbox" name="privacyConsent" required />
+              <span>
+                Consiento el tratamiento de mis datos para gestionar esta solicitud y he leído la{" "}
+                <Link to="/privacidad">información de privacidad</Link>.
+              </span>
+            </label>
+            <button className="button button-primary form-full" type="submit" disabled={status === "loading"}>
+              {status === "loading" ? "Enviando…" : "Enviar mensaje"}
+            </button>
+            <p className="form-full privacy-note">
+              No envíes información clínica sensible por este formulario. Los textos legales deben revisarse antes de publicar.
+            </p>
+          </form>
+        </div>
+      </section>
   );
 }
 
@@ -363,9 +569,6 @@ function Home() {
             </a>
             <span>Atención personal de Sussy Valenzuela, ATV</span>
           </div>
-          <WhatsAppButton text="Hola Sussy, necesito información sobre tus servicios de enfermería felina o catsitting en Barcelona.">
-            Cuéntame qué necesitas
-          </WhatsAppButton>
         </div>
         {hasPhoto("hero-gatos.jpg") && (
           <div className="hero-art">
@@ -384,25 +587,19 @@ function Home() {
             <span>01</span>
             <h3>Me voy de viaje</h3>
             <p>Catsitting profesional y visitas en casa.</p>
-            <strong>
-              Desde 25 € <ArrowUpRight />
-            </strong>
+            <strong>Ver catsitting <ArrowUpRight /></strong>
           </Link>
           <Link to="/servicios#enfermeria" className="access-card">
             <span>02</span>
             <h3>Necesita cuidados</h3>
             <p>Enfermería, curas y medicación pautada.</p>
-            <strong>
-              Desde 25 € <ArrowUpRight />
-            </strong>
+            <strong>Ver enfermería felina <ArrowUpRight /></strong>
           </Link>
           <Link to="/servicios#gatificacion" className="access-card">
             <span>03</span>
             <h3>Quiero aprender o mejorar su espacio</h3>
             <p>Valoración de gatificación y talleres.</p>
-            <strong>
-              30 €/h <ArrowUpRight />
-            </strong>
+            <strong>Ver servicios <ArrowUpRight /></strong>
           </Link>
         </div>
       </section>
@@ -421,7 +618,7 @@ function Home() {
             <article>
               <span>2</span>
               <SupportPhoto file="recursos.jpg" />
-              <h3>Previsita · 18 €</h3>
+              <h3>Previsita</h3>
               <p>
                 Recogida de llaves, anamnesis breve, revisión de recursos y
                 protocolo de urgencias.
@@ -432,32 +629,11 @@ function Home() {
               <SupportPhoto file="visita.jpg" />
               <h3>Reserva y seguimiento</h3>
               <p>
-                Confirmas con el 50 % y recibes un reporte diario con fotos y
-                vídeos.
+                Acordamos el plan de cuidados y recibes un reporte con fotos y
+                vídeos durante el servicio.
               </p>
             </article>
           </div>
-        </div>
-      </section>
-      <section className="wrap editorial">
-        <div className="editorial-icon">
-          <Heart size={37} />
-        </div>
-        <div>
-          <span className="eyebrow">SU BIENESTAR, PRIMERO</span>
-          <h2>¿Buscas hotel o guardería felina?</h2>
-          <p>
-            No ofrecemos alojamiento: los gatos suelen sentirse más seguros en
-            su territorio y mantener sus rutinas. Voy a tu casa para que pueda
-            descansar en sus espacios familiares, sin traslados ni jaulas. Y
-            para que quede claro:{" "}
-            <strong>
-              el servicio es exclusivamente felino, 0 % tareas domésticas.
-            </strong>
-          </p>
-          <Link className="text-link" to="/servicios">
-            Conoce cómo cuidamos en casa <ArrowUpRight size={17} />
-          </Link>
         </div>
       </section>
       <section className="clinical-section">
@@ -493,65 +669,64 @@ function Home() {
       <section className="wrap services-section">
         <div className="section-heading">
           <span className="eyebrow">CUIDADOS A MEDIDA</span>
-          <h2>Servicios y tarifas orientativas</h2>
-          <p>
-            Precios de entrada transparentes; concretamos el servicio tras
-            conocer las necesidades de tu gato.
-          </p>
+          <h2>Servicios</h2>
+          <p>Cuidados y acompañamiento adaptados a cada gato y familia.</p>
         </div>
-        <div className="service-grid">
+        <div className="service-grid home-service-grid">
           <ServiceCard
             tag="EN TU AUSENCIA"
             title="Catsitting"
-            price="25 €"
             description="Visita de 45 minutos en su propio hogar."
             items={[
               "Comida, agua, arenero y compañía felina",
               "Fotos y vídeos en el reporte diario",
               "Sin recargo por gato adicional en visita estándar",
             ]}
-            waText="Hola Sussy, necesito catsitting en [barrio] para [fecha]."
+            waText="Cuéntame qué necesitas para organizar catsitting en mi zona."
+            showWhatsApp={false}
           />
           <ServiceCard
             tag="CUIDADO CLÍNICO"
             title="Enfermería felina"
-            price="25 €"
             description="Seguimiento y cuidados según pauta veterinaria."
             items={[
-              "Constantes y observación: desde 25 €",
-              "Curas o fluidoterapia: 25–30 €",
-              "Material fungible aparte; suplementos de 2–5 € en medicación compleja o manejo difícil",
+              "Constantes y observación",
+              "Curas y fluidoterapia según pauta escrita",
+              "Medicación según indicación veterinaria",
             ]}
-            waText="Hola Sussy, necesito consultar enfermería felina para mi gato en [barrio]."
+            waText="Cuéntame qué necesitas para los cuidados de tu gato."
+            showWhatsApp={false}
           />
           <ServiceCard
-            tag="ENTORNO Y APRENDIZAJE"
-            title="Gatificación y talleres"
-            price="30 €/h"
-            description="Valoración inicial para enriquecer su espacio y sus rutinas."
+            tag="ORIENTACIÓN Y APOYO"
+            title="Emergencias"
+            description="Orientación y apoyo urgente según disponibilidad y el protocolo acordado."
             items={[
-              "Primera hora de valoración: 30 €",
-              "Diseño de propuestas adaptadas al hogar",
-              "Montaje coordinado con profesional colaborador",
+              "El diagnóstico y las urgencias clínicas corresponden exclusivamente a profesionales veterinarios colegiados",
             ]}
-            waText="Hola Sussy, quisiera información sobre gatificación o talleres."
+            showWhatsApp={false}
+          />
+          <ServiceCard
+            tag="ACOMPAÑAMIENTO RESPETUOSO"
+            title="Final de vida"
+            description="Apoyo sereno a la familia y coordinación con profesionales veterinarios."
+            items={[
+              "Acompañamiento práctico y emocional",
+              "Coordinación según las necesidades de cada familia",
+            ]}
+            showWhatsApp={false}
+            linkHref="/final-de-vida"
+            linkLabel="Acompañamiento al final de vida"
           />
         </div>
-        <p className="muted fineprint">
-          Dos visitas al día de catsitting: 38 €. Packs de PIF y tratamientos
-          largos, presupuesto cerrado. En temporada alta o festivos señalados
-          pueden aplicarse condiciones especiales; política de cancelación y
-          condiciones se informan antes de reservar.
-        </p>
       </section>
       <section className="zones-section" id="zonas">
         <div className="wrap">
           <div className="section-heading">
             <span className="eyebrow">COBERTURA LOCAL</span>
-            <h2>Zonas y desplazamientos</h2>
+            <h2>Zonas y desplazamiento</h2>
             <p>
-              Barcelona y alrededores, con una cobertura organizada por
-              distancia.
+              Cobertura organizada en cuatro zonas; priorizamos la movilidad en bicicleta.
             </p>
           </div>
           <ZoneSelector />
@@ -559,7 +734,7 @@ function Home() {
       </section>
       <section className="wrap guide-preview">
         <div className="section-heading">
-          <span className="eyebrow">RECURSOS GRATUITOS</span>
+          <span className="eyebrow">RECURSOS FELINOS</span>
           <h2>Preparar también es cuidar</h2>
           <p>
             Ideas sencillas para que los cambios de rutina sean más tranquilos.
@@ -688,16 +863,11 @@ function Home() {
         </div>
         <FaqAccordion />
       </section>
-      <section className="wrap cta-band">
-        <div>
-          <span className="eyebrow">¿LO VEMOS JUNTAS?</span>
-          <h2>Cuéntame qué necesita tu gato</h2>
-          <p>Hablamos de fechas, barrio y cuidados para valorar si encaja.</p>
-        </div>
-        <WhatsAppButton text="Hola Sussy, quiero consultar disponibilidad para mi gato en Barcelona.">
-          Consultar por WhatsApp
-        </WhatsAppButton>
-      </section>
+      <ContactRequestSection />
+      <WhatsAppButton
+        className="whatsapp-floating"
+        text="Cuéntame qué necesitas"
+      />
     </>
   );
 }
@@ -711,66 +881,104 @@ function Services() {
         Visitas profesionales en casa, adaptadas a sus rutinas y a sus
         necesidades reales.
       </p>
-      <div className="service-grid">
+      <section className="service-grid">
         <div id="catsitting">
           <ServiceCard
             tag="EN TU AUSENCIA"
             title="Catsitting"
-            price="25 €"
             description="45 minutos de compañía y cuidado en casa."
             items={[
-              "Una visita al día: 25 €",
-              "Dos visitas al día: 38 €",
-              "Sin recargo por gato adicional en visita estándar",
+              "Comida, agua, arenero y compañía felina",
+              "Fotos y vídeos durante el servicio",
+              "Rutina adaptada a cada familia",
             ]}
-            waText="Hola Sussy, necesito catsitting en [barrio] para [fecha]."
+            waText="Cuéntame qué necesitas para organizar catsitting en mi zona."
           />
         </div>
         <div id="enfermeria">
           <ServiceCard
             tag="PAUTA VETERINARIA"
             title="Enfermería felina"
-            price="25 €"
             description="Cuidados bajo pauta veterinaria escrita."
             items={[
               "Constantes y observación",
-              "Curas y fluidoterapia subcutánea: 25–30 €",
-              "Inyectables y medicación según valoración; material fungible aparte",
+              "Curas y medicación indicada por el equipo veterinario",
+              "Seguimiento de pautas escritas",
             ]}
-            waText="Hola Sussy, necesito consultar enfermería felina en [barrio]."
+            waText="Cuéntame qué cuidados necesita tu gato."
           />
         </div>
-        <div id="gatificacion">
+        <div id="emergencias">
           <ServiceCard
-            tag="ENTORNO"
-            title="Gatificación y talleres"
-            price="30 €/h"
-            description="Valoración inicial del espacio y propuestas prácticas."
+            tag="ORIENTACIÓN Y APOYO"
+            title="Emergencias"
+            description="Orientación y apoyo urgente según disponibilidad y el protocolo acordado."
             items={[
-              "Primera hora de valoración: 30 €",
-              "Diseño adaptado a tu hogar",
-              "Montaje con profesional colaborador",
+              "El diagnóstico y las urgencias clínicas corresponden exclusivamente a profesionales veterinarios colegiados",
             ]}
-            waText="Hola Sussy, quisiera información sobre gatificación o talleres."
+            waText="Cuéntame qué necesitas; si es una urgencia clínica, contacta con tu centro veterinario."
           />
         </div>
-      </div>
+        <div id="final-de-vida">
+          <ServiceCard
+            tag="ACOMPAÑAMIENTO RESPETUOSO"
+            title="Final de vida"
+            description="Acompañamiento práctico y sereno para la familia, coordinado con profesionales veterinarios."
+            items={[
+              "Apoyo en la organización de los cuidados",
+              "La atención clínica corresponde a profesionales veterinarios colegiados",
+            ]}
+            linkHref="/final-de-vida"
+            linkLabel="Conocer el acompañamiento"
+            showWhatsApp={false}
+          />
+        </div>
+      </section>
+      <section className="service-detail" id="gatificacion">
+        <span className="eyebrow">ENTORNO FELINO</span>
+        <h2>Gatificación</h2>
+        <div className="service-grid">
+          <ServiceCard
+            tag="ESPACIO Y BIENESTAR"
+            title="Gatificación"
+            description="Ideas y cambios prácticos para enriquecer el entorno y las rutinas de tu gato."
+            items={[
+              "Observación de necesidades y recursos",
+              "Propuestas adaptadas al hogar",
+              "Coordinación con profesionales colaboradores si hace falta",
+            ]}
+            waText="Cuéntame qué necesitas para mejorar el entorno de tu gato."
+          />
+        </div>
+      </section>
+      <section className="service-detail" id="talleres">
+        <span className="eyebrow">APRENDIZAJE</span>
+        <h2>Talleres</h2>
+        <div className="service-grid">
+          <ServiceCard
+            tag="RECURSOS PARA FAMILIAS"
+            title="Talleres"
+            description="Espacios de aprendizaje sobre convivencia, bienestar y cuidados felinos."
+            items={[
+              "Contenidos adaptados a las preguntas de cada familia",
+              "Recomendaciones basadas en el bienestar felino",
+            ]}
+            waText="Cuéntame qué necesitas saber sobre los talleres."
+          />
+        </div>
+      </section>
       <div className="previsit-block">
         <span className="eyebrow">ANTES DE EMPEZAR</span>
-        <h2>Previsita · 18 €</h2>
+        <h2>Previsita</h2>
         <p>
           Conocemos al gato, recogemos llaves, hacemos una anamnesis clínica
           breve, revisamos recursos y acordamos protocolo de urgencias. Reserva
-          confirmada con el 50 %.
+          confirmada tras valorar conjuntamente las necesidades del servicio.
         </p>
-        <p>
-          Los tratamientos complejos, varios gatos medicados y el tiempo
-          adicional se presupuestan aparte. La atención no sustituye al
-          veterinario.
-        </p>
+        <p>La atención no sustituye el diagnóstico ni la atención veterinaria.</p>
       </div>
       <div className="zones-section">
-        <h2>Consulta tu zona</h2>
+        <h2>Zonas y desplazamiento</h2>
         <ZoneSelector />
       </div>
     </main>
@@ -859,9 +1067,7 @@ function EndOfLife() {
             La atención se valora de forma individual y requiere{" "}
             <strong>presupuesto personalizado</strong>.
           </p>
-          <WhatsAppButton text="Hola Sussy, necesito información sobre acompañamiento al final de vida para mi gato.">
-            Hablar con Sussy
-          </WhatsAppButton>
+          <WhatsAppButton text="Cuéntame qué necesitas para acompañar a tu gato en esta etapa." />
         </div>
       </div>
     </main>
@@ -876,9 +1082,7 @@ function Contact() {
         Cuéntame el barrio, las fechas y qué cuidados necesita. Te responderé
         para valorar disponibilidad.
       </p>
-      <WhatsAppButton text="Hola Sussy, necesito catsitting en [barrio] para [fecha].">
-        Escribir por WhatsApp · 603 156 758
-      </WhatsAppButton>
+      <WhatsAppButton text="Cuéntame qué necesitas" />
       <p>
         También puedes encontrar a Just4Cats en Instagram:{" "}
         <a href="https://instagram.com/just4cats.bcn">@just4cats.bcn</a>.
@@ -903,9 +1107,7 @@ function Links() {
       <span className="eyebrow">CUIDADOS FELINOS · BARCELONA</span>
       <h1>Just4Cats</h1>
       <p>Enfermería felina y catsitting a domicilio.</p>
-      <WhatsAppButton text="Hola Sussy, quisiera solicitar presupuesto para un servicio felino en Barcelona.">
-        Solicitar presupuesto por WhatsApp
-      </WhatsAppButton>
+      <WhatsAppButton text="Cuéntame qué necesitas para organizar un servicio felino en Barcelona." />
       <a
         className="button button-outline"
         href="https://maps.app.goo.gl/kFYnk7RBJPqJs8aE7"
@@ -920,6 +1122,31 @@ function Links() {
     </main>
   );
 }
+function Privacy() {
+  return (
+    <main className="wrap subpage privacy-page">
+      <span className="eyebrow">INFORMACIÓN SOBRE DATOS</span>
+      <h1>Privacidad</h1>
+      <p className="lead">
+        Los datos del formulario se utilizan para responder a tu consulta y valorar la solicitud de servicio.
+      </p>
+      <h2>Qué datos se solicitan</h2>
+      <p>Nombre, correo electrónico, teléfono opcional, servicio de interés y el mensaje que decidas enviar.</p>
+      <h2>Finalidad y base del tratamiento</h2>
+      <p>Gestionar la solicitud y contactar contigo. El envío del formulario requiere tu consentimiento.</p>
+      <h2>Derechos y consultas</h2>
+      <p>
+        Puedes solicitar acceso, rectificación o supresión de tus datos escribiendo al contacto de Just4Cats.
+        No incluyas información clínica sensible en el formulario público.
+      </p>
+      <p className="legal-note">
+        Esta página es un borrador informativo. Antes de publicar el formulario en producción hay que confirmar
+        la identidad y datos de contacto del responsable, los proveedores, los plazos de conservación y revisar
+        el texto con asesoría especializada en protección de datos.
+      </p>
+    </main>
+  );
+}
 function App() {
   return (
     <BrowserRouter>
@@ -930,6 +1157,7 @@ function App() {
         <Route path="/final-de-vida" element={<EndOfLife />} />
         <Route path="/guias" element={<Guides />} />
         <Route path="/contacto" element={<Contact />} />
+        <Route path="/privacidad" element={<Privacy />} />
         <Route path="/links" element={<Links />} />
         <Route path="*" element={<Home />} />
       </Routes>

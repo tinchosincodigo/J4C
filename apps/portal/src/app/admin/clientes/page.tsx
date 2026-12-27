@@ -1,8 +1,16 @@
+import { Suspense } from "react";
+import { io } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { inviteClient } from "@/app/admin/actions";
 
-export default async function ClientsPage() {
+export default function ClientsPage(props: PageProps<"/admin/clientes">) {
+  return <Suspense fallback={<p role="status">Cargando clientes…</p>}><Clients {...props} /></Suspense>;
+}
+
+async function Clients(props: PageProps<"/admin/clientes">) {
+  await io();
   const { supabase } = await requireAdmin();
+  const params = await props.searchParams;
   const { data: clients, error } = await supabase
     .from("clients")
     .select("id, name, email, phone, address, status, agenda_enabled")
@@ -12,6 +20,8 @@ export default async function ClientsPage() {
     <main>
       <p className="eyebrow">DIRECTORIO</p>
       <h1>Clientes</h1>
+      {params.invitacion === "1" && <p className="notice">Invitación enviada.</p>}
+      {params.error && <p className="notice notice-error" role="alert">No se pudo enviar la invitación. Comprueba el estado antes de intentarlo de nuevo.</p>}
       {error && <p className="notice notice-error" role="alert">No se pudo cargar el directorio.</p>}
       {!error && clients?.length === 0 && <p className="empty-state">Aún no hay clientes creados.</p>}
       <div className="client-list">

@@ -1,7 +1,14 @@
+import { Suspense } from "react";
+import { io } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { approveRequest, discardRequest } from "@/app/admin/actions";
 
-export default async function RequestsPage(props: PageProps<"/admin/solicitudes">) {
+export default function RequestsPage(props: PageProps<"/admin/solicitudes">) {
+  return <Suspense fallback={<p role="status">Cargando solicitudes…</p>}><Requests {...props} /></Suspense>;
+}
+
+async function Requests(props: PageProps<"/admin/solicitudes">) {
+  await io();
   const { supabase } = await requireAdmin();
   const params = await props.searchParams;
   const { data: requests, error } = await supabase
